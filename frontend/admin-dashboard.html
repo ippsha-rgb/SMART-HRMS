@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Smart HRMS</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo-mark.svg">
+  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="brand-mark"><img src="img/logo-mark.svg" alt="Smart HRMS logo"></span>
+        <div class="sidebar-brand-wrap">
+          <div class="sidebar-brand-text">Smart<span class="sidebar-brand-accent">HRMS</span></div>
+          <div class="sidebar-company" id="shellCompanyName">Loading...</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-link active" data-route="dashboard"><i class="bi bi-speedometer2"></i><span>Dashboard</span></button>
+        <button class="sidebar-link" data-route="employees"><i class="bi bi-people"></i><span>Employee Management</span></button>
+        <button class="sidebar-link" data-route="add-employee"><i class="bi bi-person-plus"></i><span>Add Employee</span></button>
+        <button class="sidebar-link" data-route="attendance"><i class="bi bi-clock-history"></i><span>Attendance</span></button>
+        <button class="sidebar-link" data-route="face-status"><i class="bi bi-person-bounding-box"></i><span>Face Registration Status</span></button>
+        <button class="sidebar-link" data-route="leaves"><i class="bi bi-calendar2-check"></i><span>Leave Management</span></button>
+        <button class="sidebar-link" data-route="payroll"><i class="bi bi-wallet2"></i><span>Payroll</span></button>
+        <button class="sidebar-link" data-route="projects"><i class="bi bi-kanban"></i><span>Project Management</span></button>
+        <button class="sidebar-link" data-route="tasks"><i class="bi bi-check2-square"></i><span>Tasks</span></button>
+        <button class="sidebar-link" data-route="reports"><i class="bi bi-bar-chart-line"></i><span>Reports</span></button>
+        <button class="sidebar-link" data-route="notifications"><i class="bi bi-bell"></i><span>Notifications</span></button>
+        <button class="sidebar-link" data-route="audit"><i class="bi bi-shield-check"></i><span>Audit Logs</span></button>
+        <button class="sidebar-link" data-route="settings"><i class="bi bi-gear"></i><span>Settings</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="sidebar-link js-logout-btn text-danger-emphasis"><i class="bi bi-box-arrow-left"></i><span>Sign Out</span></button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light btn-sm" id="sidebarToggleBtn"><i class="bi bi-list fs-5"></i></button>
+          <span class="fw-semibold text-muted small d-none d-sm-inline">Company Admin Portal</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <button type="button" class="topbar-bell" id="shellNotifBell" title="Notifications" aria-label="Notifications">
+            <i class="bi bi-bell"></i>
+            <span class="topbar-bell-badge d-none" id="shellNotifBadge">0</span>
+          </button>
+          <div class="text-end d-none d-sm-block">
+            <div class="small fw-bold lh-1" id="shellUserName">-</div>
+            <div class="text-muted" style="font-size:0.7rem" id="shellUserRole">ADMIN</div>
+          </div>
+          <span class="avatar-circle" id="shellUserAvatar">A</span>
+        </div>
+      </header>
+      <main class="content-container" id="mainContent"></main>
+    </div>
+  </div>
+
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="vendor/chartjs/chart.umd.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/modules/employees.js"></script>
+  <script src="js/modules/face.js"></script>
+  <script src="js/modules/attendance.js"></script>
+  <script src="js/modules/leaves.js"></script>
+  <script src="js/modules/payroll.js"></script>
+  <script src="js/modules/projects.js"></script>
+  <script src="js/modules/reports.js"></script>
+  <script src="js/modules/notifications.js"></script>
+  <script src="js/modules/settings.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

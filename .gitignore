@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+*.pem
+*.key
+
+# Local databases & logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+backend/outbox.log
+
+# User uploads (profile photos only; raw biometric images are never saved)
+backend/uploads/profiles/*
+!backend/uploads/profiles/.gitkeep
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

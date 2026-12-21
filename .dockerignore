@@ -1,0 +1,36 @@
+# Secrets & local config
+.env
+*.pem
+*.key
+
+# Local databases, logs & test artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.log
+backend/outbox.log
+backend/tests/
+.pytest_cache/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# User uploads (mounted via Docker volume in production)
+backend/uploads/profiles/*
+!backend/uploads/profiles/.gitkeep
+
+# Git / IDE / OS
+.git/
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+docs/
+README.md
+run_local_demo.ps1

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 56" width="228" height="56" fill="none">
+  <defs>
+    <linearGradient id="earthGradW" x1="4" y1="4" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CF8B57"/>
+      <stop offset="52%" stop-color="#D6922C"/>
+      <stop offset="100%" stop-color="#8F885A"/>
+    </linearGradient>
+    <linearGradient id="earthBaseW" x1="4" y1="4" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#25211C"/>
+      <stop offset="100%" stop-color="#191613"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="48" height="48" rx="13" fill="url(#earthBaseW)"/>
+  <rect x="4.9" y="4.9" width="46.2" height="46.2" rx="12.1" stroke="url(#earthGradW)" stroke-width="1.8"/>
+  <path d="M15 20V16.5C15 15.67 15.67 15 16.5 15H20" stroke="#C6B223" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M36 15H39.5C40.33 15 41 15.67 41 16.5V20" stroke="#C6B223" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M41 36V39.5C41 40.33 40.33 41 39.5 41H36" stroke="#BCA182" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M20 41H16.5C15.67 41 15 40.33 15 39.5V36" stroke="#BCA182" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="22.5" cy="22" r="2.8" fill="#CF8B57"/>
+  <circle cx="33.5" cy="22" r="2.8" fill="#D6922C"/>
+  <path d="M22.5 27.5V35" stroke="#CF8B57" stroke-width="3" stroke-linecap="round"/>
+  <path d="M33.5 27.5V35" stroke="#8F885A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M22.5 31H33.5" stroke="#B9C0C7" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="64" y="29" font-family="Plus Jakarta Sans, Inter, Segoe UI, sans-serif" font-size="21" font-weight="800" fill="#231F1B" letter-spacing="-0.4">Smart<tspan fill="#CF8B57">HRMS</tspan></text>
+  <text x="64" y="43" font-family="Inter, Segoe UI, sans-serif" font-size="9.2" font-weight="600" fill="#8F885A" letter-spacing="1.45">AI WORKFORCE SUITE</text>
+</svg>

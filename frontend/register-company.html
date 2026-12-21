@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Company Workspace — Smart HRMS</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo-mark.svg">
+  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card auth-card-wide p-4 p-md-5">
+      <div class="text-center mb-4">
+        <a href="index.html" class="text-decoration-none d-inline-flex align-items-center justify-content-center mb-2">
+          <img src="img/logo.svg" alt="Smart HRMS" class="brand-wordmark">
+        </a>
+        <p class="text-muted small mb-0">Register an isolated multi-company workspace and onboard your Company Admin.</p>
+      </div>
+
+      <div id="regAlert"></div>
+
+      <form id="registerCompanyForm" class="row g-3">
+        <div class="col-12"><h6 class="fw-bold text-primary mb-0">Organization Details</h6></div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Company Name *</label>
+          <input class="form-control" name="company_name" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Industry</label>
+          <input class="form-control" name="industry" placeholder="e.g. Software, Healthcare">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Company Email *</label>
+          <input type="email" class="form-control" name="company_email" required>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Currency</label>
+          <select class="form-select" name="currency">
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="INR">INR</option>
+            <option value="GBP">GBP</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">Timezone</label>
+          <input class="form-control" name="timezone" value="UTC">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Phone</label>
+          <input class="form-control" name="phone">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Website</label>
+          <input class="form-control" name="website" placeholder="https://...">
+        </div>
+
+        <div class="col-12 pt-2 border-top"><h6 class="fw-bold text-primary mb-0">Initial Company Admin Account</h6></div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Admin Full Name *</label>
+          <input class="form-control" name="admin_full_name" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Admin Work Email *</label>
+          <input type="email" class="form-control" name="admin_email" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Admin Password (min 8 characters) *</label>
+          <input type="password" class="form-control" name="admin_password" minlength="8" required>
+        </div>
+        <div class="col-12 pt-2">
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="btnReg">
+            <i class="bi bi-building-add me-1"></i>Create Company Workspace
+          </button>
+        </div>
+      </form>
+      <div class="text-center small text-muted mt-3">
+        Already have an account? <a href="login.html" class="fw-semibold text-decoration-none">Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    document.getElementById("registerCompanyForm").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const btn = document.getElementById("btnReg");
+      const alertBox = document.getElementById("regAlert");
+      btn.disabled = true;
+      alertBox.innerHTML = "";
+      const fd = new FormData(ev.target);
+      try {
+        const res = await API.post("/api/auth/register-company", {
+          company_name: fd.get("company_name"),
+          industry: fd.get("industry") || null,
+          company_email: fd.get("company_email"),
+          currency: fd.get("currency"),
+          timezone: fd.get("timezone"),
+          phone: fd.get("phone") || null,
+          website: fd.get("website") || null,
+          admin_full_name: fd.get("admin_full_name"),
+          admin_email: fd.get("admin_email"),
+          admin_password: fd.get("admin_password"),
+        }, { skipAuthRedirect: true });
+        API.setSession(res.access_token, res.user);
+        window.location.href = "admin-dashboard.html";
+      } catch (err) {
+        alertBox.textContent = "";
+        const div = document.createElement("div");
+        div.className = "alert alert-danger small py-2";
+        div.textContent = err.message || "Registration failed.";
+        alertBox.appendChild(div);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Smart HRMS</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo-mark.svg">
+  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card p-4 p-md-5">
+      <div class="text-center mb-4">
+        <a href="index.html" class="text-decoration-none d-inline-flex align-items-center justify-content-center mb-2">
+          <img src="img/logo.svg" alt="Smart HRMS" class="brand-wordmark">
+        </a>
+        <p class="text-muted small mb-0">Sign in to your company workspace</p>
+      </div>
+
+      <div id="loginAlert"></div>
+
+      <form id="loginForm">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Work Email</label>
+          <input type="email" class="form-control" name="email" placeholder="you@company.com" required autofocus>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between">
+            <label class="form-label small fw-semibold">Password</label>
+            <a href="forgot-password.html" class="small text-decoration-none">Forgot password?</a>
+          </div>
+          <div class="input-group">
+            <input type="password" class="form-control" name="password" id="loginPassword" placeholder="Enter password" required>
+            <button class="btn btn-outline-secondary" type="button" id="toggleLoginPw" aria-label="Toggle password visibility"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="btnLogin">
+          <i class="bi bi-box-arrow-in-right me-1"></i>Sign In
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top d-none" id="demoWorkspaceBox">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-semibold text-muted">Explore Demo Workspace (Acme Corp)</span>
+          <span class="badge badge-soft-info">Password@123</span>
+        </div>
+        <div class="row g-2">
+          <div class="col-6"><button type="button" class="demo-role-btn w-100" data-email="admin@acme-hrms.com"><i class="bi bi-shield-check me-1"></i>Admin</button></div>
+          <div class="col-6"><button type="button" class="demo-role-btn w-100" data-email="hr@acme-hrms.com"><i class="bi bi-people me-1"></i>HR Manager</button></div>
+          <div class="col-6"><button type="button" class="demo-role-btn w-100" data-email="pm@acme-hrms.com"><i class="bi bi-kanban me-1"></i>Project Mgr</button></div>
+          <div class="col-6"><button type="button" class="demo-role-btn w-100" data-email="employee@acme-hrms.com"><i class="bi bi-person me-1"></i>Employee</button></div>
+        </div>
+      </div>
+
+      <hr class="my-4">
+      <div class="text-center small text-muted">
+        Setting up a new organization?
+        <a href="register-company.html" class="fw-semibold text-decoration-none">Register Company Workspace</a>
+      </div>
+      <div class="text-center small text-muted mt-2">
+        Received an invitation link?
+        <a href="activate.html" class="fw-semibold text-decoration-none">Activate Account</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    const showAlert = (box, msg, type = "danger") => {
+      box.textContent = "";
+      const div = document.createElement("div");
+      div.className = `alert alert-${type} small py-2`;
+      div.textContent = msg;
+      box.appendChild(div);
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reason") === "session_expired") {
+      showAlert(document.getElementById("loginAlert"), "Your session expired. Please sign in again.", "warning");
+    }
+
+    document.getElementById("toggleLoginPw").onclick = () => {
+      const inp = document.getElementById("loginPassword");
+      const icon = document.querySelector("#toggleLoginPw i");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      icon.className = show ? "bi bi-eye-slash" : "bi bi-eye";
+    };
+
+    document.querySelectorAll(".demo-role-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelector('input[name="email"]').value = btn.dataset.email;
+        document.getElementById("loginPassword").value = "Password@123";
+        document.getElementById("loginForm").requestSubmit();
+      };
+    });
+
+    // Fail-closed: only reveal demo quick-login buttons when backend enables demo_mode
+    API.get("/api/auth/public-config")
+      .then((cfg) => {
+        if (cfg && cfg.demo_mode === true) {
+          document.getElementById("demoWorkspaceBox").classList.remove("d-none");
+        }
+      })
+      .catch(() => {});
+
+    document.getElementById("loginForm").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const btn = document.getElementById("btnLogin");
+      const alertBox = document.getElementById("loginAlert");
+      const emailInput = document.querySelector('input[name="email"]');
+      const pwInput = document.getElementById("loginPassword");
+      emailInput.classList.remove("is-invalid");
+      pwInput.classList.remove("is-invalid");
+      btn.disabled = true;
+      alertBox.textContent = "";
+      const fd = new FormData(ev.target);
+      try {
+        const res = await API.post("/api/auth/login", {
+          email: fd.get("email"),
+          password: fd.get("password"),
+        }, { skipAuthRedirect: true });
+        API.setSession(res.access_token, res.user);
+        API.redirectToDashboard(res.user.primary_role);
+      } catch (err) {
+        const msg = err.message || "Sign in failed.";
+        const lower = msg.toLowerCase();
+        if (lower.includes("email") && !lower.includes("password")) {
+          emailInput.classList.add("is-invalid");
+          emailInput.focus();
+        } else if (lower.includes("password") && !lower.includes("email")) {
+          pwInput.classList.add("is-invalid");
+          pwInput.focus();
+        }
+        showAlert(alertBox, msg, "danger");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart HRMS — AI-Powered Multi-Company HR Platform</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo-mark.svg">
+  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark" style="background:#1b1814; border-bottom:1px solid rgba(188,161,130,0.2)">
+    <div class="container py-1">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="index.html" style="font-family:'Plus Jakarta Sans',Inter,sans-serif">
+        <span class="brand-mark"><img src="img/logo-mark.svg" alt="Smart HRMS logo"></span>
+        <span>Smart<span style="color:#cf8b57">HRMS</span></span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end gap-2" id="navMenu">
+        <a href="login.html" class="btn btn-outline-light btn-sm px-3">Sign In</a>
+        <a href="register-company.html" class="btn btn-primary btn-sm px-3">Register Company</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero-gradient py-5">
+    <div class="container py-5">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <span class="badge hero-badge mb-3 px-3 py-2 rounded-pill">Multi-Company SaaS • Exadel CompreFace AI</span>
+          <h1 class="display-4 fw-bold mb-3">Centralize HR Operations with AI Face Attendance</h1>
+          <p class="lead opacity-75 mb-4">
+            A complete, secure, role-based Human Resource Management System featuring strict company data isolation,
+            real Exadel CompreFace biometric attendance, leave & payroll automation, PDF payslips, and project tracking.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="register-company.html" class="btn btn-lg fw-semibold px-4 hero-cta-primary">
+              <i class="bi bi-building-add me-2"></i>Create Company Workspace
+            </a>
+            <a href="login.html" class="btn btn-outline-light btn-lg px-4" style="border-color:rgba(185,192,199,0.55)">
+              <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+            </a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="bg-white bg-opacity-10 border border-light border-opacity-25 rounded-4 p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-shield-check me-2" style="color:#c6b223"></i>Enterprise Architecture</h5>
+            <ul class="list-unstyled mb-0 small d-grid gap-3">
+              <li><i class="bi bi-check-circle-fill me-2" style="color:#d6922c"></i>Strict multi-company tenant isolation on every API & DB query</li>
+              <li><i class="bi bi-check-circle-fill me-2" style="color:#c6b223"></i>One-time biometric enrollment with informed consent & revocation</li>
+              <li><i class="bi bi-check-circle-fill me-2" style="color:#cf8b57"></i>4 dedicated dashboards: Admin, HR Manager, Project Manager & Employee</li>
+              <li><i class="bi bi-check-circle-fill me-2" style="color:#bca182"></i>Automated attendance-linked payroll & downloadable PDF payslips</li>
+              <li><i class="bi bi-check-circle-fill me-2" style="color:#b9c0c7"></i>CSV & Excel reporting, audit logging & JWT RBAC enforcement</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="py-5">
+    <div class="container py-3">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold">Everything Your Organization Needs</h2>
+        <p class="text-muted">Built on FastAPI, SQLAlchemy, MySQL, Bootstrap 5, Chart.js, and Exadel CompreFace.</p>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="kpi-icon bg-primary-subtle text-primary mb-3"><i class="bi bi-person-bounding-box"></i></div>
+            <h5 class="fw-bold">AI Face Recognition Attendance</h5>
+            <p class="text-muted small mb-0">Live WebRTC camera verification integrated with company-isolated Exadel CompreFace collections, duplicate check-in protection, and safe fallback requests.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="kpi-icon bg-success-subtle text-success mb-3"><i class="bi bi-buildings"></i></div>
+            <h5 class="fw-bold">Multi-Company SaaS Isolation</h5>
+            <p class="text-muted small mb-0">Register independent company workspaces with unique IDs, custom working hours, policies, HR teams, and isolated biometric collections.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="kpi-icon bg-warning-subtle text-warning mb-3"><i class="bi bi-wallet2"></i></div>
+            <h5 class="fw-bold">Payroll & PDF Payslips</h5>
+            <p class="text-muted small mb-0">Configure salary structures, process attendance-linked payroll with overtime and loss-of-pay deductions, approve runs, and download ReportLab PDF payslips.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="kpi-icon bg-info-subtle text-info mb-3"><i class="bi bi-calendar2-check"></i></div>
+            <h5 class="fw-bold">Leave & Attendance Policies</h5>
+            <p class="text-muted small mb-0">Custom leave types, real-time balances, approval workflows, correction requests, shift timings, and grace period tracking.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="kpi-icon bg-danger-subtle text-danger mb-3"><i class="bi bi-kanban"></i></div>
+            <h5 class="fw-bold">Projects & Task Tracking</h5>
+            <p class="text-muted small mb-0">Assign teams, create prioritized tasks, track progress percentages automatically, collaborate via comments, and monitor overdue tasks.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+          <div class="feature-card">
+            <div class="kpi-icon bg-secondary-subtle text-dark mb-3"><i class="bi bi-bar-chart-line"></i></div>
+            <h5 class="fw-bold">Analytics & Exports</h5>
+            <p class="text-muted small mb-0">Interactive Chart.js role dashboards, CSV and Excel (.xlsx) exports, in-app notifications, announcements, and security audit logs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-4 bg-white border-top">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center small text-muted">
+      <span>Smart HRMS — AI-Powered Human Resource Management System</span>
+      <a href="/docs" class="text-decoration-none">Interactive API Docs (/docs)</a>
+    </div>
+  </footer>
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

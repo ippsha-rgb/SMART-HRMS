@@ -1,0 +1,56 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: smart-hrms-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: smart_hrms
+      MYSQL_USER: hrms_user
+      MYSQL_PASSWORD: hrms_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ../database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  hrms-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: smart-hrms-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      APP_NAME: "Smart HRMS"
+      APP_ENV: "production"
+      DEBUG: "false"
+      SECRET_KEY: "${SECRET_KEY:-replace-with-64-char-random-secret-key}"
+      SETTINGS_ENCRYPTION_KEY: "${SETTINGS_ENCRYPTION_KEY:-replace-with-strong-encryption-key}"
+      DATABASE_URL: "mysql+pymysql://hrms_user:hrms_password@mysql:3306/smart_hrms?charset=utf8mb4"
+      COMPREFACE_BASE_URL: "${COMPREFACE_BASE_URL:-http://host.docker.internal:8001}"
+      FRONTEND_BASE_URL: "${FRONTEND_BASE_URL:-http://localhost:8000}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    volumes:
+      - profile_uploads:/app/backend/uploads/profiles
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; r = urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4); assert r.status == 200"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  mysql_data:
+  profile_uploads:

@@ -1,0 +1,55 @@
+# Standalone Exadel CompreFace stack for Docker Desktop (local development)
+# Runs CompreFace UI on http://localhost:8001 so it does not collide with Smart HRMS on :8000
+# After starting, create ONE Recognition Application/Service PER COMPANY inside CompreFace
+# and copy each company's unique API key into Smart HRMS -> Admin Settings.
+
+services:
+  compreface-postgres-db:
+    image: exadel/compreface-postgres-db:1.2.0
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: compreface_db_password
+      POSTGRES_DB: frs
+    volumes:
+      - compreface_db:/var/lib/postgresql/data
+
+  compreface-admin:
+    image: exadel/compreface-admin:1.2.0
+    restart: unless-stopped
+    depends_on:
+      - compreface-postgres-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: compreface_db_password
+      POSTGRES_URL: jdbc:postgresql://compreface-postgres-db:5432/frs
+      SPRING_PROFILES_ACTIVE: dev
+      ENABLE_EMAIL_SERVER: "false"
+
+  compreface-api:
+    image: exadel/compreface-api:1.2.0
+    restart: unless-stopped
+    depends_on:
+      - compreface-postgres-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: compreface_db_password
+      POSTGRES_URL: jdbc:postgresql://compreface-postgres-db:5432/frs
+      SPRING_PROFILES_ACTIVE: dev
+      SAVE_IMAGES_TO_DB: "false"
+
+  compreface-core:
+    image: exadel/compreface-core:1.2.0
+    restart: unless-stopped
+
+  compreface-fe:
+    image: exadel/compreface-fe:1.2.0
+    restart: unless-stopped
+    depends_on:
+      - compreface-api
+      - compreface-admin
+    ports:
+      - "8001:80"
+
+volumes:
+  compreface_db:
