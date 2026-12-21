@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import logging
 import smtplib
 from datetime import datetime, timezone
 from email.message import EmailMessage
 from pathlib import Path
 
 from app.core.config import BASE_DIR, settings
+
+logger = logging.getLogger("smart_hrms")
 
 
 def send_email(to_email: str, subject: str, body_text: str) -> bool:
@@ -16,20 +19,20 @@ def send_email(to_email: str, subject: str, body_text: str) -> bool:
     if settings.SMTP_HOST:
         try:
             msg = EmailMessage()
-            msg["From"] = settings.SMTP_FROM_EMAIL
+            msg["From"] = settings.SMTP_FROM_EMAIL or settings.SMTP_USERNAME
             msg["To"] = to_email
             msg["Subject"] = subject
             msg.set_content(body_text)
-            with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as server:
+            password = (settings.SMTP_PASSWORD or "").replace(" ", "")
+            with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15) as server:
                 if settings.SMTP_USE_TLS:
                     server.starttls()
-                if settings.SMTP_USERNAME and settings.SMTP_PASSWORD:
-                    server.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
+                if settings.SMTP_USERNAME and password:
+                    server.login(settings.SMTP_USERNAME, password)
                 server.send_message(msg)
             return True
         except Exception:
-            # Fall through to outbox log to avoid crashing onboarding requests
-            pass
+            logger.exception("SMTP email delivery failed for %s; falling back to outbox.log", to_email)
 
     outbox_path = Path(BASE_DIR) / "backend" / "outbox.log"
     outbox_path.parent.mkdir(parents=True, exist_ok=True)
