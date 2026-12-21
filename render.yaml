@@ -1,0 +1,48 @@
+# Render Blueprint for Smart HRMS (Full-Stack FastAPI Backend + Frontend)
+# Deploy at https://render.com -> New -> Blueprint -> connect your GitHub repo.
+services:
+  - type: web
+    name: smart-hrms
+    runtime: docker
+    dockerfilePath: ./docker/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: "Smart HRMS"
+      - key: APP_ENV
+        value: "production"
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SETTINGS_ENCRYPTION_KEY
+        generateValue: true
+      # Defaults to SQLite inside the container so initial deploy boots immediately.
+      # For permanent production storage, replace with your MySQL 8.0 URL:
+      # mysql+pymysql://USER:PASSWORD@HOST:PORT/DB_NAME?charset=utf8mb4
+      - key: DATABASE_URL
+        value: "sqlite:////app/backend/smart_hrms_prod.db"
+      # Replace these 2 with your live Render URL (no trailing slash) after first deploy:
+      - key: FRONTEND_BASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      # Optional Gmail SMTP for real employee invitation & password reset emails:
+      - key: SMTP_HOST
+        value: "smtp.gmail.com"
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      # Optional external Exadel CompreFace URL (if hosting CompreFace separately):
+      - key: COMPREFACE_BASE_URL
+        value: "http://localhost:8001"

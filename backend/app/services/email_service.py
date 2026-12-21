@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from email.message import EmailMessage
 from pathlib import Path
 
-from app.core.config import BASE_DIR, settings
+from app.core.config import BASE_DIR, IS_VERCEL, settings
 
 logger = logging.getLogger("smart_hrms")
 
@@ -34,11 +34,14 @@ def send_email(to_email: str, subject: str, body_text: str) -> bool:
         except Exception:
             logger.exception("SMTP email delivery failed for %s; falling back to outbox.log", to_email)
 
-    outbox_path = Path(BASE_DIR) / "backend" / "outbox.log"
-    outbox_path.parent.mkdir(parents=True, exist_ok=True)
-    timestamp = datetime.now(timezone.utc).isoformat()
-    with outbox_path.open("a", encoding="utf-8") as fh:
-        fh.write(
-            f"\n[{timestamp}] TO: {to_email} | SUBJECT: {subject}\n{body_text}\n{'-' * 60}\n"
-        )
+    outbox_path = Path("/tmp/outbox.log") if IS_VERCEL else Path(BASE_DIR) / "backend" / "outbox.log"
+    try:
+        outbox_path.parent.mkdir(parents=True, exist_ok=True)
+        timestamp = datetime.now(timezone.utc).isoformat()
+        with outbox_path.open("a", encoding="utf-8") as fh:
+            fh.write(
+                f"\n[{timestamp}] TO: {to_email} | SUBJECT: {subject}\n{body_text}\n{'-' * 60}\n"
+            )
+    except OSError:
+        logger.warning("Could not write fallback outbox log at %s", outbox_path)
     return False

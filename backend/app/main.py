@@ -46,7 +46,10 @@ async def lifespan(_app: FastAPI):
             db.close()
     except Exception:
         logger.exception("Database initialization deferred: unable to connect on startup.")
-    Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
+    try:
+        Path(settings.UPLOAD_DIR).mkdir(parents=True, exist_ok=True)
+    except OSError:
+        logger.warning("Upload directory %s is not writable; continuing.", settings.UPLOAD_DIR)
     yield
 
 
@@ -122,16 +125,25 @@ app.include_router(dashboards.router)
 app.include_router(notifications.router)
 app.include_router(reports.router)
 
-# Serve profile photo uploads (biometric images are never saved)
-uploads_root = Path(BASE_DIR) / "backend" / "uploads"
-uploads_root.mkdir(parents=True, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(uploads_root)), name="uploads")
+# Serve profile photo uploads (biometric images are never saved).
+# Uses settings.UPLOAD_DIR parent so serverless hosts (Vercel) write safely to /tmp.
+uploads_root = Path(settings.UPLOAD_DIR).parent
+try:
+    uploads_root.mkdir(parents=True, exist_ok=True)
+    app.mount("/uploads", StaticFiles(directory=str(uploads_root)), name="uploads")
+except OSError:
+    logger.warning("Skipping /uploads static mount because %s is read-only.", uploads_root)
 
-# Serve responsive frontend HTML/CSS/JS
+# Serve responsive frontend HTML/CSS/JS when deployed together
 frontend_dir = Path(BASE_DIR) / "frontend"
 if frontend_dir.exists():
     app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
 else:
     @app.get("/")
     def root():
-        return {"message": "Smart HRMS API is running. Visit /docs for interactive API documentation."}
+        return {
+            "status": "ok",
+            "service": settings.APP_NAME,
+            "message": "Smart HRMS API is running. Visit /docs for interactive API documentation.",
+            "health": "/api/health",
+        }

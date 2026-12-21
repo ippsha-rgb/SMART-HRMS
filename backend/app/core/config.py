@@ -1,13 +1,32 @@
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import List
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Project root: smart-hrms/
-BASE_DIR = Path(__file__).resolve().parents[3]
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
+
+# Safely resolve project root whether running from repo root (`smart-hrms/`)
+# or from `backend/` deployed separately on Vercel (`/var/task/`).
+_parents = Path(__file__).resolve().parents
+if len(_parents) > 3 and (_parents[3] / "backend").exists():
+    BASE_DIR = _parents[3]
+else:
+    BASE_DIR = _parents[2] if len(_parents) > 2 else _parents[-1]
+
+_DEFAULT_UPLOAD_DIR = (
+    "/tmp/smart_hrms_uploads/profiles"
+    if IS_VERCEL
+    else str(BASE_DIR / "backend" / "uploads" / "profiles")
+)
+_DEFAULT_DB_URL = (
+    "sqlite:////tmp/smart_hrms.db"
+    if IS_VERCEL
+    else "mysql+pymysql://root:password@localhost:3306/smart_hrms?charset=utf8mb4"
+)
 
 
 class Settings(BaseSettings):
@@ -27,7 +46,7 @@ class Settings(BaseSettings):
     ACTIVATION_TOKEN_EXPIRE_HOURS: int = 72
     RESET_TOKEN_EXPIRE_MINUTES: int = 30
 
-    DATABASE_URL: str = "mysql+pymysql://root:password@localhost:3306/smart_hrms?charset=utf8mb4"
+    DATABASE_URL: str = _DEFAULT_DB_URL
 
     CORS_ORIGINS: str = "http://localhost:8000,http://127.0.0.1:8000"
 
@@ -51,7 +70,7 @@ class Settings(BaseSettings):
     SETTINGS_ENCRYPTION_KEY: str = "dev-only-settings-encryption-key-change-in-prod"
 
     MAX_UPLOAD_SIZE_MB: int = 5
-    UPLOAD_DIR: str = str(BASE_DIR / "backend" / "uploads" / "profiles")
+    UPLOAD_DIR: str = _DEFAULT_UPLOAD_DIR
 
     RATE_LIMIT_AUTH_REQUESTS: int = 30
     RATE_LIMIT_AUTH_WINDOW_SECONDS: int = 60
