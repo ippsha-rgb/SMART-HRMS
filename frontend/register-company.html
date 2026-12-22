@@ -68,7 +68,10 @@
         </div>
         <div class="col-12">
           <label class="form-label small fw-semibold">Admin Password (min 8 characters) *</label>
-          <input type="password" class="form-control" name="admin_password" minlength="8" required>
+          <div class="input-group">
+            <input type="password" class="form-control" name="admin_password" id="regPassword" minlength="8" required>
+            <button class="btn btn-outline-secondary" type="button" id="toggleRegPw" aria-label="Toggle password visibility"><i class="bi bi-eye"></i></button>
+          </div>
         </div>
         <div class="col-12 pt-2">
           <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="btnReg">
@@ -84,6 +87,14 @@
 
   <script src="js/api.js"></script>
   <script>
+    document.getElementById("toggleRegPw").onclick = () => {
+      const inp = document.getElementById("regPassword");
+      const icon = document.querySelector("#toggleRegPw i");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      icon.className = show ? "bi bi-eye-slash" : "bi bi-eye";
+    };
+
     document.getElementById("registerCompanyForm").onsubmit = async (ev) => {
       ev.preventDefault();
       const btn = document.getElementById("btnReg");

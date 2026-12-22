@@ -25,7 +25,10 @@
         </div>
         <div class="mb-3">
           <label class="form-label small fw-semibold">Create Password (min 8 chars) *</label>
-          <input type="password" class="form-control" name="password" minlength="8" required>
+          <div class="input-group">
+            <input type="password" class="form-control" name="password" id="actPassword" minlength="8" required>
+            <button class="btn btn-outline-secondary" type="button" id="toggleActPw" aria-label="Toggle password visibility"><i class="bi bi-eye"></i></button>
+          </div>
         </div>
         <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Activate Account</button>
       </form>
@@ -38,6 +41,13 @@
   <script>
     const params = new URLSearchParams(window.location.search);
     if (params.get("token")) document.getElementById("tokenInput").value = params.get("token");
+    document.getElementById("toggleActPw").onclick = () => {
+      const inp = document.getElementById("actPassword");
+      const icon = document.querySelector("#toggleActPw i");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      icon.className = show ? "bi bi-eye-slash" : "bi bi-eye";
+    };
     document.getElementById("activateForm").onsubmit = async (ev) => {
       ev.preventDefault();
       const box = document.getElementById("actAlert");
