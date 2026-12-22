@@ -66,6 +66,10 @@ class Settings(BaseSettings):
     SMTP_FROM_EMAIL: str = "no-reply@smarthrms.local"
     SMTP_USE_TLS: bool = True
 
+    # Optional HTTPS Email API providers (recommended on serverless hosts like Vercel)
+    BREVO_API_KEY: str = ""
+    RESEND_API_KEY: str = ""
+
     FRONTEND_BASE_URL: str = "http://127.0.0.1:8000"
     SETTINGS_ENCRYPTION_KEY: str = "dev-only-settings-encryption-key-change-in-prod"
 

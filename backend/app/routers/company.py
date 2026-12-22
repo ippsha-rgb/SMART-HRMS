@@ -19,7 +19,7 @@ from app.core.rate_limit import get_client_ip
 from app.core.security import decrypt_secret, encrypt_secret, mask_secret
 from app.models.company import Company
 from app.schemas.company import CompanySettingsUpdate
-from app.services.email_service import send_email_detailed
+from app.services.email_service import get_email_diagnostics, send_email_detailed
 
 router = APIRouter(prefix="/api/company", tags=["Company Settings"])
 
@@ -138,4 +138,5 @@ def test_smtp_email(
         "sent": sent,
         "recipient": ctx.user.email,
         "error": err,
+        "diagnostics": get_email_diagnostics(),
     }

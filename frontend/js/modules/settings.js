@@ -186,9 +186,13 @@ HRMSModules.renderSettings = async function (container, user) {
           box.textContent = `Test email sent to ${res.recipient}! Check Inbox (and Spam).`;
           UI.toast("SMTP test email sent!", "success");
         } else {
+          const d = res.diagnostics;
+          const meta = d
+            ? ` (provider=${d.provider}, user=${d.smtp_username_preview || "-"}, pw_len=${d.smtp_password_length}, port=${d.smtp_port})`
+            : "";
           box.className = "small text-danger fw-semibold";
-          box.textContent = `Failed: ${res.error || "Unknown SMTP error."}`;
-          UI.toast("SMTP test email failed.", "danger");
+          box.textContent = `Failed: ${res.error || "Unknown email error."}${meta}`;
+          UI.toast("Email test failed.", "danger");
         }
       } catch (e) {
         box.className = "small text-danger";
