@@ -627,6 +627,7 @@ HRMSModules.renderAddEmployee = async function (container, user) {
           </div>`;
       }
       ev.target.reset();
+      updateSalPreview();
     } catch (e) {
       UI.toast(e.message, "danger");
     } finally {

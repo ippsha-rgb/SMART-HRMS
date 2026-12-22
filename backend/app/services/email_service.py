@@ -44,6 +44,7 @@ def send_email_detailed(to_email: str, subject: str, body_text: str) -> tuple[bo
         _write_outbox(to_email, subject, body_text)
         return (False, "SMTP_USERNAME or SMTP_PASSWORD is missing on the server.")
 
+    stage = "connect"
     try:
         msg = EmailMessage()
         msg["From"] = from_email
@@ -51,23 +52,41 @@ def send_email_detailed(to_email: str, subject: str, body_text: str) -> tuple[bo
         msg["Subject"] = subject
         msg.set_content(body_text)
 
-        if port == 465:
-            with smtplib.SMTP_SSL(host, port, timeout=15) as server:
-                server.login(username, password)
-                server.send_message(msg)
-        else:
-            with smtplib.SMTP(host, port, timeout=15) as server:
-                server.ehlo()
-                if settings.SMTP_USE_TLS:
-                    server.starttls()
+        def _deliver(target_port: int, use_ssl: bool) -> None:
+            nonlocal stage
+            stage = f"connect({host}:{target_port})"
+            if use_ssl:
+                with smtplib.SMTP_SSL(host, target_port, timeout=15) as server:
+                    stage = f"login({target_port})"
+                    server.login(username, password)
+                    stage = f"send({target_port})"
+                    server.send_message(msg)
+            else:
+                with smtplib.SMTP(host, target_port, timeout=15) as server:
                     server.ehlo()
-                server.login(username, password)
-                server.send_message(msg)
+                    if settings.SMTP_USE_TLS:
+                        stage = f"starttls({target_port})"
+                        server.starttls()
+                        server.ehlo()
+                    stage = f"login({target_port})"
+                    server.login(username, password)
+                    stage = f"send({target_port})"
+                    server.send_message(msg)
+
+        try:
+            _deliver(port, port == 465)
+        except (smtplib.SMTPServerDisconnected, TimeoutError, OSError) as first_exc:
+            # Some serverless hosts (e.g. Vercel) drop STARTTLS on 587; retry over implicit SSL 465
+            if port == 587:
+                logger.warning("SMTP %s failed (%s); retrying via SSL port 465", stage, first_exc)
+                _deliver(465, True)
+            else:
+                raise
         return (True, None)
     except Exception as exc:
-        logger.exception("SMTP email delivery failed for %s; falling back to outbox.log", to_email)
+        logger.exception("SMTP email delivery failed at %s for %s; falling back to outbox.log", stage, to_email)
         _write_outbox(to_email, subject, body_text)
-        return (False, str(exc))
+        return (False, f"[{stage}] {exc}")
 
 
 def send_email(to_email: str, subject: str, body_text: str) -> bool:
