@@ -19,6 +19,7 @@ from app.core.rate_limit import get_client_ip
 from app.core.security import decrypt_secret, encrypt_secret, mask_secret
 from app.models.company import Company
 from app.schemas.company import CompanySettingsUpdate
+from app.services.email_service import send_email_detailed
 
 router = APIRouter(prefix="/api/company", tags=["Company Settings"])
 
@@ -118,3 +119,23 @@ def update_company_settings(
     db.commit()
     db.refresh(company)
     return _serialize_company(company, include_sensitive_meta=True)
+
+
+@router.post("/test-email")
+def test_smtp_email(
+    ctx: CurrentUserContext = Depends(require_roles(ROLE_ADMIN)),
+):
+    """Send a diagnostic test email to the signed-in Admin to verify SMTP configuration."""
+    sent, err = send_email_detailed(
+        to_email=ctx.user.email,
+        subject=f"Smart HRMS SMTP Test — {ctx.company.name}",
+        body_text=(
+            f"Hello {ctx.user.full_name},\n\n"
+            f"Your Gmail/SMTP email configuration for {ctx.company.name} is working correctly!\n"
+        ),
+    )
+    return {
+        "sent": sent,
+        "recipient": ctx.user.email,
+        "error": err,
+    }

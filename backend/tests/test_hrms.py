@@ -548,3 +548,16 @@ def test_full_multicompany_rbac_and_modules(client: TestClient):
     assert "pending_corrections" in hr_dash["kpis"]
     assert "face_enrollment_rate_pct" in hr_dash["kpis"]
     assert "upcoming_leaves" in hr_dash
+
+    # (h) HR/Admin notifications on onboarding + account activation + email diagnostics
+    assert other_emp.json()["email_sent"] is False
+    assert other_emp.json()["activation_link"] is not None
+    hr_notifs = client.get("/api/notifications", headers=_auth(token_a_hr)).json()
+    assert any("Oscar O'Brien" in n["title"] for n in hr_notifs)
+    assert any("Account Activated: Oscar O'Brien" in n["title"] for n in hr_notifs)
+
+    smtp_test = client.post("/api/company/test-email", headers=_auth(token_a_admin))
+    assert smtp_test.status_code == 200
+    assert smtp_test.json()["sent"] is False
+    assert "error" in smtp_test.json()
+    assert client.post("/api/company/test-email", headers=_auth(token_a_emp)).status_code == 403

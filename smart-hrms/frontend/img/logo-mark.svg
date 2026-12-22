@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="earthGrad" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CF8B57"/>
+      <stop offset="52%" stop-color="#D6922C"/>
+      <stop offset="100%" stop-color="#8F885A"/>
+    </linearGradient>
+    <linearGradient id="earthBase" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#25211C"/>
+      <stop offset="100%" stop-color="#191613"/>
+    </linearGradient>
+  </defs>
+  <!-- Rich Espresso-Charcoal emblem with Terracotta/Amber/Olive rim -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#earthBase)"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" stroke="url(#earthGrad)" stroke-width="2.2"/>
+  <!-- Biometric scan corner brackets in Antique Gold & Muted Taupe -->
+  <path d="M16 23V18.5C16 17.12 17.12 16 18.5 16H23" stroke="#C6B223" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M41 16H45.5C46.88 16 48 17.12 48 18.5V23" stroke="#C6B223" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M48 41V45.5C48 46.88 46.88 48 45.5 48H41" stroke="#BCA182" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M23 48H18.5C17.12 48 16 46.88 16 45.5V41" stroke="#BCA182" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Stylized People + "H" Monogram in Terracotta, Rich Amber & Cool Silver -->
+  <circle cx="25" cy="25" r="3.5" fill="#CF8B57"/>
+  <circle cx="39" cy="25" r="3.5" fill="#D6922C"/>
+  <path d="M25 31.5V41" stroke="#CF8B57" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M39 31.5V41" stroke="#8F885A" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M25 35.5H39" stroke="#B9C0C7" stroke-width="3.0" stroke-linecap="round"/>
+</svg>

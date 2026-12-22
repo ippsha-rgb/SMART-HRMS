@@ -57,6 +57,13 @@ HRMSModules.renderSettings = async function (container, user) {
                       <button type="button" class="btn btn-outline-secondary btn-sm" id="btnTestCompreFace"><i class="bi bi-plug me-1"></i>Test Connection</button>
                     </div>
                   </div>
+                </div>
+                <div class="col-12 pt-3 border-top">
+                  <h6 class="fw-bold text-primary mb-2"><i class="bi bi-envelope-check me-2"></i>Email Delivery (SMTP / Gmail)</h6>
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <span id="smtpTestStatus" class="small text-muted">Sends a test email to <strong>${UI.esc(user.email)}</strong> to verify live delivery.</span>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnTestSmtp"><i class="bi bi-send me-1"></i>Send Test Email</button>
+                  </div>
                 </div>` : ""}
 
               <div class="col-12 text-end pt-2">
@@ -161,6 +168,33 @@ HRMSModules.renderSettings = async function (container, user) {
         box.textContent = e.message;
       } finally {
         testCfBtn.disabled = false;
+      }
+    };
+  }
+
+  const testSmtpBtn = document.getElementById("btnTestSmtp");
+  if (testSmtpBtn) {
+    testSmtpBtn.onclick = async () => {
+      const box = document.getElementById("smtpTestStatus");
+      testSmtpBtn.disabled = true;
+      box.className = "small text-muted";
+      box.textContent = "Sending test email...";
+      try {
+        const res = await API.post("/api/company/test-email");
+        if (res.sent) {
+          box.className = "small text-success fw-semibold";
+          box.textContent = `Test email sent to ${res.recipient}! Check Inbox (and Spam).`;
+          UI.toast("SMTP test email sent!", "success");
+        } else {
+          box.className = "small text-danger fw-semibold";
+          box.textContent = `Failed: ${res.error || "Unknown SMTP error."}`;
+          UI.toast("SMTP test email failed.", "danger");
+        }
+      } catch (e) {
+        box.className = "small text-danger";
+        box.textContent = e.message;
+      } finally {
+        testSmtpBtn.disabled = false;
       }
     };
   }

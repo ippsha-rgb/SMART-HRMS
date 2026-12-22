@@ -33,8 +33,8 @@ from app.routers.helpers import (
 )
 from app.schemas.company import EmployeeCreate, EmployeeUpdate, SelfProfileUpdate
 from app.services.compreface import build_subject_id
-from app.services.email_service import send_email
-from app.services.notification_service import notify_user
+from app.services.email_service import send_email_detailed
+from app.services.notification_service import notify_company_roles, notify_user
 
 router = APIRouter(prefix="/api/employees", tags=["Employees"])
 
@@ -322,9 +322,11 @@ def create_employee(
 
     ensure_employee_leave_balances(db, ctx.company_id, emp.id, utc_now().year)
 
-    activation_link = f"{settings.FRONTEND_BASE_URL}/activate.html?token={raw_token}"
+    activation_link = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/activate.html?token={raw_token}"
+    email_sent = False
+    email_error = None
     if payload.send_invitation:
-        send_email(
+        email_sent, email_error = send_email_detailed(
             to_email=email,
             subject=f"Welcome to {ctx.company.name} — Activate Your Smart HRMS Account",
             body_text=(
@@ -344,6 +346,29 @@ def create_employee(
             category="invitation",
             link="face-registration",
         )
+        notify_company_roles(
+            db,
+            company_id=ctx.company_id,
+            role_names=[ROLE_HR, ROLE_ADMIN],
+            title=f"Employee Added: {emp.full_name} ({code})",
+            message=(
+                f"Activation email sent to {email}."
+                if email_sent
+                else f"Employee added, but activation email could not be sent to {email}. Use 'Copy Link' or Resend Invite."
+            ),
+            category="onboarding",
+            link="employees",
+        )
+    else:
+        notify_company_roles(
+            db,
+            company_id=ctx.company_id,
+            role_names=[ROLE_HR, ROLE_ADMIN],
+            title=f"Employee Added: {emp.full_name} ({code})",
+            message=f"{emp.full_name} was added without sending an invitation email.",
+            category="onboarding",
+            link="employees",
+        )
 
     log_audit(
         db,
@@ -353,13 +378,23 @@ def create_employee(
         user_id=ctx.user.id,
         entity_id=emp.id,
         ip_address=get_client_ip(request),
-        details={"employee_code": code, "email": email, "role": payload.role},
+        details={
+            "employee_code": code,
+            "email": email,
+            "role": payload.role,
+            "email_sent": email_sent,
+        },
     )
     db.commit()
     db.refresh(emp)
 
     resp = serialize_employee(emp, include_history=True)
-    resp["activation_link"] = activation_link if (settings.DEBUG and not settings.SMTP_HOST) else None
+    # Return the activation link to the authenticated HR/Admin whenever email delivery did not succeed
+    # so onboarding never gets silently stuck.
+    expose_link = bool(payload.send_invitation and not email_sent) or (settings.DEBUG and not settings.SMTP_HOST)
+    resp["email_sent"] = email_sent
+    resp["email_error"] = email_error
+    resp["activation_link"] = activation_link if expose_link else None
     resp["dev_activation_token"] = raw_token if (settings.DEBUG and not settings.SMTP_HOST) else None
     resp["face_registration_status"] = "not_registered"
     return resp
@@ -503,11 +538,24 @@ def resend_invitation(
     raw_token = generate_secure_token(32)
     user.activation_token_hash = hash_token(raw_token)
     user.activation_expires_at = utc_now() + timedelta(hours=settings.ACTIVATION_TOKEN_EXPIRE_HOURS)
-    activation_link = f"{settings.FRONTEND_BASE_URL}/activate.html?token={raw_token}"
-    send_email(
+    activation_link = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/activate.html?token={raw_token}"
+    email_sent, email_error = send_email_detailed(
         to_email=user.email,
         subject=f"Reminder: Activate your {ctx.company.name} Smart HRMS account",
         body_text=f"Hello {emp.full_name},\n\nActivate your account here: {activation_link}\n",
+    )
+    notify_company_roles(
+        db,
+        company_id=ctx.company_id,
+        role_names=[ROLE_HR, ROLE_ADMIN],
+        title=f"Invitation Resent: {emp.full_name}",
+        message=(
+            f"Reminder email sent to {user.email}."
+            if email_sent
+            else f"Could not email {user.email} — copy the activation link to share manually."
+        ),
+        category="onboarding",
+        link="employees",
     )
     log_audit(
         db,
@@ -517,12 +565,19 @@ def resend_invitation(
         user_id=ctx.user.id,
         entity_id=emp.id,
         ip_address=get_client_ip(request),
+        details={"email_sent": email_sent},
     )
     db.commit()
     return {
-        "message": "Invitation link resent successfully.",
+        "message": (
+            f"Invitation email sent to {user.email}."
+            if email_sent
+            else "Email could not be delivered. Copy the activation link below to share manually."
+        ),
+        "email_sent": email_sent,
+        "email_error": email_error,
         "dev_activation_token": raw_token if (settings.DEBUG and not settings.SMTP_HOST) else None,
-        "activation_link": activation_link if (settings.DEBUG and not settings.SMTP_HOST) else None,
+        "activation_link": activation_link if not email_sent else None,
     }
 
 

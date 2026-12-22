@@ -1,0 +1,104 @@
+{
+  "info": {
+    "name": "Smart HRMS REST API",
+    "description": "Postman v2.1 collection covering Smart HRMS multi-company SaaS endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth & Company Onboarding",
+      "item": [
+        { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/api/health" } },
+        {
+          "name": "Register Company Workspace",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register-company",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company_name\": \"Acme Corp\",\n  \"company_email\": \"info@acme.com\",\n  \"currency\": \"USD\",\n  \"admin_full_name\": \"Alice Admin\",\n  \"admin_email\": \"alice@acme.com\",\n  \"admin_password\": \"Password@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@acme.com\",\n  \"password\": \"Password@123\"\n}"
+            }
+          }
+        },
+        { "name": "Get Current User (/me)", "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" } }
+      ]
+    },
+    {
+      "name": "Employees & Departments",
+      "item": [
+        { "name": "List Departments", "request": { "method": "GET", "url": "{{baseUrl}}/api/departments" } },
+        { "name": "List Employees", "request": { "method": "GET", "url": "{{baseUrl}}/api/employees" } },
+        {
+          "name": "Create Employee (HR)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/employees",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_code\": \"EMP-101\",\n  \"full_name\": \"John Doe\",\n  \"email\": \"john.doe@acme.com\",\n  \"joining_date\": \"2026-12-21\",\n  \"role\": \"employee\",\n  \"basic_salary\": 5000\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Face Recognition (CompreFace)",
+      "item": [
+        { "name": "CompreFace Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/api/face/health" } },
+        { "name": "My Face Status", "request": { "method": "GET", "url": "{{baseUrl}}/api/face/my-status" } },
+        { "name": "HR Face Registration Status List", "request": { "method": "GET", "url": "{{baseUrl}}/api/face/status" } },
+        {
+          "name": "Submit Biometric Consent",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/face/consent",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"consent_given\": true, \"consent_version\": \"1.0\"}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attendance, Leaves & Payroll",
+      "item": [
+        { "name": "Today Attendance", "request": { "method": "GET", "url": "{{baseUrl}}/api/attendance/today" } },
+        { "name": "List Attendance", "request": { "method": "GET", "url": "{{baseUrl}}/api/attendance" } },
+        { "name": "Leave Types", "request": { "method": "GET", "url": "{{baseUrl}}/api/leaves/types" } },
+        { "name": "Leave Requests", "request": { "method": "GET", "url": "{{baseUrl}}/api/leaves/requests" } },
+        { "name": "List Payroll", "request": { "method": "GET", "url": "{{baseUrl}}/api/payroll" } }
+      ]
+    },
+    {
+      "name": "Projects, Tasks & Reports",
+      "item": [
+        { "name": "List Projects", "request": { "method": "GET", "url": "{{baseUrl}}/api/projects" } },
+        { "name": "List Tasks", "request": { "method": "GET", "url": "{{baseUrl}}/api/tasks" } },
+        { "name": "Export Attendance CSV", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/attendance/export?format=csv" } },
+        { "name": "Export Employees XLSX", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/employees/export?format=xlsx" } },
+        { "name": "Admin Audit Logs", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/audit/logs" } }
+      ]
+    }
+  ]
+}

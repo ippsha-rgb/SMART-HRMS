@@ -322,15 +322,27 @@ HRMSModules.openEmployeeEdit = async function (empId) {
 HRMSModules.resendInvite = async function (empId) {
   try {
     const res = await API.post(`/api/employees/${empId}/resend-invitation`);
-    if (res.dev_activation_token) {
-      UI.showModal("Activation Link Generated (Dev Mode)", `
-        <p class="small text-muted">SMTP is not configured, so copy this link to activate the employee account:</p>
+    UI.refreshUnreadBell();
+    if (res.email_sent) {
+      UI.toast(res.message || "Invitation email resent!", "success");
+    } else if (res.activation_link) {
+      UI.showModal("Email Delivery Issue — Copy Activation Link", `
+        <div class="alert alert-warning small py-2 mb-2">
+          <strong>Email could not be sent automatically.</strong>
+          ${res.email_error ? `<div class="mt-1">${UI.esc(res.email_error)}</div>` : ""}
+        </div>
+        <p class="small text-muted mb-2">Share this activation link directly with the employee:</p>
         <div class="input-group mb-2">
-          <input class="form-control form-control-sm" value="${UI.esc(res.activation_link)}" readonly>
-          <button class="btn btn-outline-primary btn-sm" onclick="navigator.clipboard.writeText('${UI.esc(res.activation_link)}');UI.toast('Copied!')">Copy</button>
+          <input class="form-control form-control-sm" id="resendActLinkInput" value="${UI.esc(res.activation_link)}" readonly>
+          <button class="btn btn-outline-primary btn-sm" type="button" id="btnCopyResendLink">Copy</button>
         </div>`);
+      const copyBtn = document.getElementById("btnCopyResendLink");
+      if (copyBtn) copyBtn.onclick = () => {
+        navigator.clipboard.writeText(res.activation_link);
+        UI.toast("Activation link copied!");
+      };
     } else {
-      UI.toast("Invitation email resent!");
+      UI.toast(res.message || "Invitation processed.", "warning");
     }
   } catch (e) { UI.toast(e.message, "danger"); }
 };
@@ -574,21 +586,46 @@ HRMSModules.renderAddEmployee = async function (container, user) {
         imgFd.append("file", photoFile);
         await API.post(`/api/employees/${created.id}/profile-photo`, imgFd);
       }
-      UI.toast(`Employee ${created.employee_code} registered successfully!`);
+      UI.refreshUnreadBell();
       const banner = document.getElementById("addEmpSuccessBanner");
-      banner.innerHTML = `
-        <div class="alert alert-success alert-dismissible fade show">
-          <strong>${UI.esc(created.full_name)} (${UI.esc(created.employee_code)})</strong> has been created and is ready for account activation.
-          ${created.activation_link ? `
-            <div class="mt-2 small">
-              <strong>Activation Link (Dev Mode — SMTP not set):</strong>
-              <div class="input-group input-group-sm mt-1">
-                <input class="form-control" value="${UI.esc(created.activation_link)}" readonly>
-                <button class="btn btn-outline-success" type="button" onclick="navigator.clipboard.writeText('${UI.esc(created.activation_link)}');UI.toast('Activation link copied!')">Copy</button>
-              </div>
-            </div>` : ""}
-          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>`;
+      if (payload.send_invitation && created.email_sent) {
+        UI.toast(`Employee ${created.employee_code} registered & invitation email sent!`, "success");
+        banner.innerHTML = `
+          <div class="alert alert-success alert-dismissible fade show">
+            <strong>${UI.esc(created.full_name)} (${UI.esc(created.employee_code)})</strong> has been created and the activation email was sent to <strong>${UI.esc(created.email)}</strong>.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>`;
+      } else if (payload.send_invitation && !created.email_sent) {
+        UI.toast(`Employee created, but invitation email failed to send.`, "warning");
+        banner.innerHTML = `
+          <div class="alert alert-warning alert-dismissible fade show">
+            <strong>${UI.esc(created.full_name)} (${UI.esc(created.employee_code)})</strong> was created, <strong>but the activation email could not be sent automatically</strong>.
+            ${created.email_error ? `<div class="small mt-1 text-danger-emphasis">Reason: ${UI.esc(created.email_error)}</div>` : ""}
+            ${created.activation_link ? `
+              <div class="mt-2 small">
+                <strong>Copy &amp; send this activation link directly:</strong>
+                <div class="input-group input-group-sm mt-1">
+                  <input class="form-control" value="${UI.esc(created.activation_link)}" readonly>
+                  <button class="btn btn-outline-dark" type="button" id="btnCopyAddActLink">Copy</button>
+                </div>
+              </div>` : ""}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>`;
+        const copyBtn = document.getElementById("btnCopyAddActLink");
+        if (copyBtn && created.activation_link) {
+          copyBtn.onclick = () => {
+            navigator.clipboard.writeText(created.activation_link);
+            UI.toast("Activation link copied!");
+          };
+        }
+      } else {
+        UI.toast(`Employee ${created.employee_code} registered successfully!`, "success");
+        banner.innerHTML = `
+          <div class="alert alert-success alert-dismissible fade show">
+            <strong>${UI.esc(created.full_name)} (${UI.esc(created.employee_code)})</strong> has been created.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>`;
+      }
       ev.target.reset();
     } catch (e) {
       UI.toast(e.message, "danger");

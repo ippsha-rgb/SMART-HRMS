@@ -11,6 +11,7 @@ from app.core.database import get_db
 from app.core.dependencies import (
     CurrentUserContext,
     ROLE_ADMIN,
+    ROLE_HR,
     get_current_user,
     require_roles,
 )
@@ -44,6 +45,7 @@ from app.schemas.auth import (
     UserUpdateRequest,
 )
 from app.services.email_service import send_email
+from app.services.notification_service import notify_company_roles
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication & Users"])
 
@@ -297,6 +299,15 @@ def activate_account(
     user.activation_token_hash = None
     user.activation_expires_at = None
 
+    notify_company_roles(
+        db,
+        company_id=user.company_id,
+        role_names=[ROLE_HR, ROLE_ADMIN],
+        title=f"Account Activated: {user.full_name}",
+        message=f"{user.email} has activated their Smart HRMS account and set a password.",
+        category="onboarding",
+        link="employees",
+    )
     log_audit(
         db,
         action="auth.account_activated",
