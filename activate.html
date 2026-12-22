@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activate Account — Smart HRMS</title>
+  <link rel="icon" type="image/svg+xml" href="img/logo-mark.svg">
+  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card p-4 p-md-5">
+      <div class="text-center mb-4">
+        <a href="index.html" class="d-inline-block mb-2"><img src="img/logo.svg" alt="Smart HRMS" class="brand-wordmark"></a>
+        <h4 class="fw-bold mb-1">Activate Employee Account</h4>
+        <p class="text-muted small mb-0">Set your password using the invitation token provided by HR.</p>
+      </div>
+      <div id="actAlert"></div>
+      <form id="activateForm">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Activation Token *</label>
+          <input class="form-control" name="token" id="tokenInput" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Create Password (min 8 chars) *</label>
+          <div class="input-group">
+            <input type="password" class="form-control" name="password" id="actPassword" minlength="8" required>
+            <button class="btn btn-outline-secondary" type="button" id="toggleActPw" aria-label="Toggle password visibility"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Activate Account</button>
+      </form>
+      <div class="text-center small text-muted mt-3">
+        <a href="login.html" class="text-decoration-none">Back to Sign In</a>
+      </div>
+    </div>
+  </div>
+  <script src="js/api.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("token")) document.getElementById("tokenInput").value = params.get("token");
+    document.getElementById("toggleActPw").onclick = () => {
+      const inp = document.getElementById("actPassword");
+      const icon = document.querySelector("#toggleActPw i");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      icon.className = show ? "bi bi-eye-slash" : "bi bi-eye";
+    };
+    document.getElementById("activateForm").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const box = document.getElementById("actAlert");
+      const fd = new FormData(ev.target);
+      try {
+        const res = await API.post("/api/auth/activate", {
+          token: fd.get("token"),
+          password: fd.get("password"),
+        }, { skipAuthRedirect: true });
+        box.innerHTML = `<div class="alert alert-success small">${res.message} <a href="login.html" class="fw-bold">Sign in now</a></div>`;
+        ev.target.reset();
+      } catch (err) {
+        box.textContent = "";
+        const div = document.createElement("div");
+        div.className = "alert alert-danger small";
+        div.textContent = err.message || "Activation failed.";
+        box.appendChild(div);
+      }
+    };
+  </script>
+</body>
+</html>
